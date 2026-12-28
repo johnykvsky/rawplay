@@ -87,7 +87,18 @@ See [Bit-perfect playback](#bit-perfect-playback) for how to set it up.
 - Details of the selected track, the number of tracks and the total time, always in sight
 - Everything important can be done from the keyboard
 
-## Installation
+## Download
+
+[Releases](https://github.com/johnykvsky/rustbeef/releases) have a build for x86-64, made on Ubuntu
+24.04: it needs glibc 2.39 or newer, ALSA (`libasound.so.2`), and OpenGL. To install it for the
+current user, with `~/.local/bin` in your `PATH`:
+
+```sh
+tar -xzf rustbeef-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+update-desktop-database ~/.local/share/applications
+```
+
+## Build and install
 
 You need Rust 1.95 or newer ([rustup](https://rustup.rs/)), `make`, a C compiler, `pkg-config` and
 the ALSA development files:
