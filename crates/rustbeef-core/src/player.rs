@@ -435,6 +435,10 @@ impl Engine {
             }
             #[cfg(test)]
             Command::Sync(done) => {
+                // Several can come in a row, before `run` gets to do this.
+                if self.state != PlayState::Stopped {
+                    self.fill(self.rate, false);
+                }
                 self.update();
                 let _ = done.send(());
             }
