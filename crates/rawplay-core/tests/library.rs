@@ -108,6 +108,14 @@ fn tags_of_every_format() {
 }
 
 #[test]
+fn an_audiobook_is_found_directly_and_in_a_folder() {
+    let dir = Dir::new("m4b");
+    let book = dir.add("full.m4a", "book.m4b");
+    assert_eq!(good(&book).len(), 1);
+    assert_eq!(good(&dir).len(), 1);
+}
+
+#[test]
 fn an_old_mp3_tag_in_a_local_encoding() {
     let dir = Dir::new("id3v1");
     let path = dir.add("a.mp3", "old.mp3");

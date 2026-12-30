@@ -94,7 +94,9 @@ install:
 	install -Dm755 $(BIN) "$(BINDIR)/rawplay"
 	install -Dm644 crates/rawplay/data/rawplay.svg "$(ICONDIR)/rawplay.svg"
 	install -Dm644 crates/rawplay/data/rawplay.desktop "$(APPDIR)/rawplay.desktop"
-	sed -i 's|@BIN@|"$(PREFIX)/bin/rawplay"|' "$(APPDIR)/rawplay.desktop"
+	@# Quoted only if the path needs it: xdg-mime does not find a program in quotes.
+	@case "$(PREFIX)" in *[!A-Za-z0-9/._+-]*) q='"';; *) q=;; esac; \
+	sed -i "s|@BIN@|$$q$(PREFIX)/bin/rawplay$$q|" "$(APPDIR)/rawplay.desktop"
 	$(refresh_menu)
 	@echo "installed $$($(BIN) --version) to $(PREFIX)"
 	@case ":$$PATH:" in *":$(PREFIX)/bin:"*) ;; *) echo "note: $(PREFIX)/bin is not in your PATH; add it to start rawplay by name";; esac

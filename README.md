@@ -60,7 +60,7 @@ See [Bit-perfect playback](#bit-perfect-playback) for how to set it up.
 
 **Playing**
 
-- FLAC, ALAC, WAV, AIFF, MP3, AAC (M4A) and Ogg Vorbis, without gaps between tracks
+- FLAC, ALAC, WAV, AIFF, MP3, AAC (M4A, M4B) and Ogg Vorbis, without gaps between tracks
 - Cue sheets, as separate files or inside a FLAC, with one audio file or one per track; old sheets
   that are not in UTF-8 are read as well
 - Shuffle, and repeat for one track or all
