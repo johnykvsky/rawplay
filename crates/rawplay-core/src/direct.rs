@@ -400,7 +400,7 @@ impl Holder {
 
     #[zbus(property)]
     fn application_name(&self) -> &str {
-        "rustbeef"
+        "rawplay"
     }
 
     #[zbus(property)]
@@ -557,7 +557,7 @@ mod tests {
 
     impl Recorder {
         fn new(name: &str) -> Self {
-            let name = format!("rustbeef-{name}-{}.raw", std::process::id());
+            let name = format!("rawplay-{name}-{}.raw", std::process::id());
             Self(std::env::temp_dir().join(name))
         }
 

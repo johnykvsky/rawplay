@@ -5,13 +5,13 @@ use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
-use rustbeef_core::{Controller, PlayState, Repeat, m3u};
+use rawplay_core::{Controller, PlayState, Repeat, m3u};
 use zbus::connection::{Builder, Connection};
 use zbus::{ObjectPath, OwnedVariant, Variant, block_on, fdo, interface};
 
 use crate::background::{Background, Job};
 
-const NAME: &str = "org.mpris.MediaPlayer2.rustbeef";
+const NAME: &str = "org.mpris.MediaPlayer2.rawplay";
 const PATH: &str = "/org/mpris/MediaPlayer2";
 const PLAYER: &str = "org.mpris.MediaPlayer2.Player";
 const LOOK_EVERY: Duration = Duration::from_millis(200);
@@ -23,7 +23,7 @@ pub fn start(background: &Arc<Background>) {
     let weak = Arc::downgrade(background);
     std::thread::spawn(move || {
         if let Err(e) = serve(Builder::session(), &weak) {
-            eprintln!("rustbeef: no media keys: {e}");
+            eprintln!("rawplay: no media keys: {e}");
         }
     });
 }
@@ -138,7 +138,7 @@ fn loop_status(controller: &Controller) -> &'static str {
 }
 
 fn track_path(id: u64) -> ObjectPath<'static> {
-    ObjectPath::from_string_unchecked(format!("/org/rustbeef/track/{id}"))
+    ObjectPath::from_string_unchecked(format!("/org/rawplay/track/{id}"))
 }
 
 fn metadata(controller: &Controller) -> HashMap<&'static str, Variant<'static>> {
@@ -182,7 +182,7 @@ fn micros(duration: Duration) -> i64 {
 
 fn background(weak: &Weak<Background>) -> fdo::Result<Arc<Background>> {
     weak.upgrade()
-        .ok_or_else(|| fdo::Error::Failed("rustbeef is closing".into()))
+        .ok_or_else(|| fdo::Error::Failed("rawplay is closing".into()))
 }
 
 /// The program.
@@ -217,12 +217,12 @@ impl Root {
 
     #[zbus(property(emits_changed_signal = "const"))]
     fn identity(&self) -> &'static str {
-        "rustbeef"
+        "rawplay"
     }
 
     #[zbus(property(emits_changed_signal = "const"))]
     fn desktop_entry(&self) -> &'static str {
-        "rustbeef"
+        "rawplay"
     }
 
     #[zbus(property(emits_changed_signal = "const"))]
@@ -436,7 +436,7 @@ impl Remote {
 
 #[cfg(test)]
 mod tests {
-    use rustbeef_core::{Item, Player};
+    use rawplay_core::{Item, Player};
     use zbus::Proxy;
     use zbus::export::ordered_stream::OrderedStreamExt;
 
@@ -455,7 +455,7 @@ mod tests {
     fn the_desktop_controls_the_player() {
         let fixtures = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../rustbeef-core/tests/fixtures"
+            "/../rawplay-core/tests/fixtures"
         );
         let track = |title: &str| Item {
             title: title.into(),

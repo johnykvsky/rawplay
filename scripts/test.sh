@@ -6,10 +6,10 @@ cd "$(dirname "$0")/.."
 pids=
 for group in "--lib" "--test decode" "--test library"; do
     # $group is two words.
-    "${CARGO:-cargo}" test --locked -q -p rustbeef-core $group &
+    "${CARGO:-cargo}" test --locked -q -p rawplay-core $group &
     pids="$pids $!"
 done
-"${CARGO:-cargo}" test --locked -q -p rustbeef &
+"${CARGO:-cargo}" test --locked -q -p rawplay &
 pids="$pids $!"
 failed=0
 for pid in $pids; do wait "$pid" || failed=1; done

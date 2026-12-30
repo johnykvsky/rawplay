@@ -1,4 +1,4 @@
-# rustbeef: build, run, test, install. Run `make` to see the targets.
+# rawplay: build, run, test, install. Run `make` to see the targets.
 #
 # Packagers: DESTDIR is honoured, e.g. make install DESTDIR=pkg PREFIX=/usr
 
@@ -9,7 +9,7 @@ DESTDIR ?=
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
 APPDIR  := $(DESTDIR)$(PREFIX)/share/applications
 ICONDIR := $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps
-BIN     := target/release/rustbeef
+BIN     := target/release/rawplay
 
 # Under sudo, HOME is root's: the default PREFIX would install into /root/.local.
 define not_root_home
@@ -33,7 +33,7 @@ endef
 .DEFAULT_GOAL := help
 
 help:
-	@echo "rustbeef $$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+	@echo "rawplay $$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 	@echo
 	@echo "Build and run:"
 	@echo "  make build          release build → $(BIN)"
@@ -80,7 +80,7 @@ fmt:
 	$(CARGO) fmt --all
 
 screenshots:
-	$(CARGO) test --locked -p rustbeef --features screenshots screenshots
+	$(CARGO) test --locked -p rawplay --features screenshots screenshots
 	@ls target/screenshots/*.png
 
 fixtures:
@@ -91,20 +91,20 @@ install:
 	$(not_root_home)
 	@if [ "$$(id -u)" != 0 ]; then $(MAKE) --no-print-directory build; \
 	elif [ ! -x $(BIN) ]; then echo "$(BIN) not found: run 'make build' first, without sudo"; exit 1; fi
-	install -Dm755 $(BIN) "$(BINDIR)/rustbeef"
-	install -Dm644 crates/rustbeef/data/rustbeef.svg "$(ICONDIR)/rustbeef.svg"
-	install -Dm644 crates/rustbeef/data/rustbeef.desktop "$(APPDIR)/rustbeef.desktop"
-	sed -i 's|@BIN@|"$(PREFIX)/bin/rustbeef"|' "$(APPDIR)/rustbeef.desktop"
+	install -Dm755 $(BIN) "$(BINDIR)/rawplay"
+	install -Dm644 crates/rawplay/data/rawplay.svg "$(ICONDIR)/rawplay.svg"
+	install -Dm644 crates/rawplay/data/rawplay.desktop "$(APPDIR)/rawplay.desktop"
+	sed -i 's|@BIN@|"$(PREFIX)/bin/rawplay"|' "$(APPDIR)/rawplay.desktop"
 	$(refresh_menu)
 	@echo "installed $$($(BIN) --version) to $(PREFIX)"
-	@case ":$$PATH:" in *":$(PREFIX)/bin:"*) ;; *) echo "note: $(PREFIX)/bin is not in your PATH; add it to start rustbeef by name";; esac
+	@case ":$$PATH:" in *":$(PREFIX)/bin:"*) ;; *) echo "note: $(PREFIX)/bin is not in your PATH; add it to start rawplay by name";; esac
 
-# Your playlist is kept (~/.local/state/rustbeef).
+# Your playlist is kept (~/.local/state/rawplay).
 uninstall:
 	$(not_root_home)
-	rm -f "$(BINDIR)/rustbeef" "$(ICONDIR)/rustbeef.svg" "$(APPDIR)/rustbeef.desktop"
+	rm -f "$(BINDIR)/rawplay" "$(ICONDIR)/rawplay.svg" "$(APPDIR)/rawplay.desktop"
 	$(refresh_menu)
-	@echo "removed rustbeef from $(PREFIX) (your playlist is kept)"
+	@echo "removed rawplay from $(PREFIX) (your playlist is kept)"
 
 clean:
 	$(CARGO) clean

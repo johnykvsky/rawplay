@@ -1,12 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["crates/rustbeef-core", "crates/rustbeef"]
-default-members = ["crates/rustbeef"]
+members = ["crates/rawplay-core", "crates/rawplay"]
+default-members = ["crates/rawplay"]
 
 [workspace.package]
 edition = "2024"
 license = "MIT"
-version = "0.0.5"
+version = "0.0.6"
 rust-version = "1.95"
 
 # Decoding and resampling are far too slow to test without optimisation.

@@ -4,7 +4,7 @@ use egui::{Align2, CursorIcon, FontId, Rect, Role, ScrollArea, Sense, Ui, Widget
 use egui::{pos2, vec2};
 use egui_phosphor::fill;
 use egui_phosphor::regular as icon;
-use rustbeef_core::{Column, Item, Playlist};
+use rawplay_core::{Column, Item, Playlist};
 
 use crate::selection::Selection;
 use crate::theme::{bold, filled, icons, palette};

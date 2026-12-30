@@ -10,7 +10,7 @@ use egui::{
 };
 use egui::{Event, Role, Sense, TextEdit, Ui, ViewportCommand, WidgetInfo, pos2, vec2};
 use egui_phosphor::{fill, regular as icon};
-use rustbeef_core::{Column, Controller, PlayState, Repeat, ReplayGainMode};
+use rawplay_core::{Column, Controller, PlayState, Repeat, ReplayGainMode};
 
 use crate::background::{Background, Job};
 use crate::list::{Clicked, Table};
@@ -207,7 +207,7 @@ impl App {
             self.jumped = None;
             self.dragged_to = None;
         }
-        let title = playing.map_or("rustbeef".into(), name);
+        let title = playing.map_or("rawplay".into(), name);
         if self.title != title {
             ui.ctx()
                 .send_viewport_cmd(ViewportCommand::Title(title.clone()));
@@ -490,7 +490,7 @@ impl App {
         );
         if !self.background.can_hide() {
             response = response.on_hover_text(
-                "On Wayland, the window can hide only if this is on when rustbeef starts.",
+                "On Wayland, the window can hide only if this is on when rawplay starts.",
             );
         }
         if response.clicked() {
@@ -995,7 +995,7 @@ impl App {
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         done |= default_button(ui, "Close");
-                        ui.weak(concat!("rustbeef ", env!("CARGO_PKG_VERSION")));
+                        ui.weak(concat!("rawplay ", env!("CARGO_PKG_VERSION")));
                     });
                 }
             }
@@ -1077,11 +1077,11 @@ impl eframe::App for App {
 
 fn output_menu(controller: &mut Controller, ui: &mut Ui) {
     let now = controller.device().map(str::to_owned);
-    let mut devices = rustbeef_core::devices();
+    let mut devices = rawplay_core::devices();
     if let Some(id) = &now
         && !devices.iter().any(|device| device.id == *id)
     {
-        devices.push(rustbeef_core::Device {
+        devices.push(rawplay_core::Device {
             id: id.clone(),
             name: format!("{id} (not connected)"),
         });
@@ -1099,7 +1099,7 @@ fn output_menu(controller: &mut Controller, ui: &mut Ui) {
         let chosen = now.as_ref() == Some(&device.id);
         let response = ui.radio(chosen, &device.name).on_hover_text(
             "Every file at its own sample rate and unchanged, if the device can do it.\n\
-             The volume of the desktop may not apply: rustbeef starts at 30 % with a new one.",
+             The volume of the desktop may not apply: rawplay starts at 30 % with a new one.",
         );
         if response.clicked() {
             controller.set_device(Some(device.id));
@@ -1145,7 +1145,7 @@ fn ask_for(pick: Pick) -> Option<Job> {
     match pick {
         Pick::Files => {
             // Both cases, because the filter is exact on Linux.
-            let types = [&rustbeef_core::AUDIO[..], &["cue", "m3u", "m3u8"]].concat();
+            let types = [&rawplay_core::AUDIO[..], &["cue", "m3u", "m3u8"]].concat();
             let upper: Vec<String> = types.iter().map(|t| t.to_uppercase()).collect();
             let all: Vec<&str> = types
                 .into_iter()

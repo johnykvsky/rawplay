@@ -743,7 +743,7 @@ mod tests {
 
     impl Dir {
         fn new(name: &str) -> Self {
-            Self(std::env::temp_dir().join(format!("rustbeef-{name}-{}", std::process::id())))
+            Self(std::env::temp_dir().join(format!("rawplay-{name}-{}", std::process::id())))
         }
 
         fn store(&self) -> Option<Store> {

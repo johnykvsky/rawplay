@@ -1,8 +1,8 @@
 #!/bin/sh
-# Makes the audio files the tests of rustbeef-core use. Needs ffmpeg.
+# Makes the audio files the tests of rawplay-core use. Needs ffmpeg.
 # Two rising tones, 3 seconds: any shift in time or missing piece shows.
 set -eu
-cd "$(dirname "$0")/../crates/rustbeef-core/tests/fixtures"
+cd "$(dirname "$0")/../crates/rawplay-core/tests/fixtures"
 ff() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 lossless="-fflags +bitexact -map_metadata -1"
 

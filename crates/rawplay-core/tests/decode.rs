@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use rustbeef_core::{Decoder, Error};
+use rawplay_core::{Decoder, Error};
 
 const FRAMES: u64 = 3 * 44_100;
 
@@ -169,7 +169,7 @@ fn other_files_are_refused() {
 
 #[test]
 fn a_truncated_file_plays_as_far_as_it_goes() {
-    let dir = std::env::temp_dir().join(format!("rustbeef-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rawplay-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for name in ["full.wav", "full.flac", "full.mp3", "full.ogg"] {
         let data = std::fs::read(fixture(name)).unwrap();

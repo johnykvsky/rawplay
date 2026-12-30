@@ -1,4 +1,4 @@
-//! rustbeef, a simple music player for local files.
+//! rawplay, a simple music player for local files.
 
 mod app;
 mod background;
@@ -19,13 +19,13 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use rustbeef_core::{Controller, Player, Store};
+use rawplay_core::{Controller, Player, Store};
 
 use background::Background;
 use instance::Instance;
 
 const USAGE: &str = "\
-Usage: rustbeef [FILE | FOLDER]...
+Usage: rawplay [FILE | FOLDER]...
 
 Adds music, cue sheets and M3U lists to the playlist and plays them
 (or only adds them, with Menu > Enqueue by default).
@@ -47,11 +47,11 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             Some("-V" | "--version") => {
-                println!("rustbeef {}", env!("CARGO_PKG_VERSION"));
+                println!("rawplay {}", env!("CARGO_PKG_VERSION"));
                 return ExitCode::SUCCESS;
             }
             Some(option) if option.starts_with('-') => {
-                eprint!("rustbeef: unknown option {option}\n\n{USAGE}");
+                eprint!("rawplay: unknown option {option}\n\n{USAGE}");
                 return ExitCode::from(2);
             }
             _ => paths.push(PathBuf::from(arg)),
@@ -60,7 +60,7 @@ fn main() -> ExitCode {
     match run(paths) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("rustbeef: {e}");
+            eprintln!("rawplay: {e}");
             ExitCode::FAILURE
         }
     }
@@ -80,8 +80,8 @@ fn run(paths: Vec<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     system_theme::start();
     let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("rustbeef")
-            .with_app_id("rustbeef")
+            .with_title("rawplay")
+            .with_app_id("rawplay")
             .with_inner_size([1100.0, 700.0])
             .with_min_inner_size([620.0, 320.0])
             .with_drag_and_drop(true)
@@ -99,7 +99,7 @@ fn run(paths: Vec<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     let wants_tray = store.as_ref().is_none_or(|store| store.wants_tray());
     let can_hide = tray::can_hide(&mut options, wants_tray);
     eframe::run_native(
-        "rustbeef",
+        "rawplay",
         options,
         Box::new(move |cc| {
             system_theme::set_egui_context(&cc.egui_ctx);

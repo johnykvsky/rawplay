@@ -1,5 +1,5 @@
 [package]
-name = "rustbeef"
+name = "rawplay"
 description = "A simple, fast music player for local files, with bit-perfect playback"
 edition.workspace = true
 license.workspace = true
@@ -16,7 +16,7 @@ egui = "0.38.1"
 egui_system_font_provider = "0.38.1"
 egui-phosphor = { version = "0.15.0", features = ["fill"] }
 rfd = "0.18"
-rustbeef-core = { path = "../rustbeef-core" }
+rawplay-core = { path = "../rawplay-core" }
 # The version that eframe uses: to ask for X11, where a window can hide in the tray. Without
 # wayland-csd-adwaita the window has no title bar on GNOME Wayland.
 winit = { version = "0.30", default-features = false, features = ["wayland-csd-adwaita", "x11"] }
@@ -24,4 +24,4 @@ zbus = { version = "6", default-features = false, features = ["default-rt", "pro
 
 [dev-dependencies]
 egui_kittest = "0.38.1"
-rustbeef-core = { path = "../rustbeef-core", features = ["silent"] }
+rawplay-core = { path = "../rawplay-core", features = ["silent"] }

@@ -72,7 +72,7 @@ impl Store {
         Self { dir: dir.into() }
     }
 
-    /// `~/.local/state/rustbeef`, or wherever the user wants such files. None without a home.
+    /// `~/.local/state/rawplay`, or wherever the user wants such files. None without a home.
     pub fn in_home() -> Option<Self> {
         let absolute = |name| {
             std::env::var_os(name)
@@ -81,7 +81,7 @@ impl Store {
         };
         let base = absolute("XDG_STATE_HOME")
             .or_else(|| absolute("HOME").map(|home| home.join(".local/state")))?;
-        Some(Self::new(base.join("rustbeef")))
+        Some(Self::new(folder_in(&base)))
     }
 
     pub fn dir(&self) -> &Path {
@@ -147,6 +147,20 @@ impl Store {
         fs::create_dir_all(&self.dir)?;
         write_atomically(&self.dir.join(name), &serde_json::to_vec(value)?)
     }
+}
+
+/// The program was called rustbeef before 0.0.6: takes over what that has saved, unless there is
+/// something newer.
+fn folder_in(base: &Path) -> PathBuf {
+    let (new, old) = (base.join("rawplay"), base.join("rustbeef"));
+    let missing = |path: &Path| {
+        fs::symlink_metadata(path).is_err_and(|e| e.kind() == io::ErrorKind::NotFound)
+    };
+    // If it cannot be moved, it is used where it is. A second start may have moved it just now.
+    if missing(&new) && old.is_dir() && fs::rename(&old, &new).is_err() && missing(&new) {
+        return old;
+    }
+    new
 }
 
 /// Something to write, or nothing if it has not changed.
@@ -311,5 +325,68 @@ pub(crate) mod optional_path {
 
     pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Option<PathBuf>, D::Error> {
         Ok(Option::<Name>::deserialize(from)?.map(PathBuf::from))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A folder for saved files, with these in it. Deleted at the end of the test.
+    struct Base(PathBuf);
+
+    impl Base {
+        fn new(name: &str, files: &[&str]) -> Self {
+            let dir = std::env::temp_dir().join(format!("rawplay-{name}-{}", std::process::id()));
+            fs::create_dir_all(&dir).unwrap();
+            for file in files {
+                let path = dir.join(file);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, file).unwrap();
+            }
+            Self(dir)
+        }
+
+        fn read(&self, file: &str) -> Option<String> {
+            fs::read_to_string(self.0.join(file)).ok()
+        }
+    }
+
+    impl Drop for Base {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn takes_over_the_folder_of_the_old_name() {
+        let base = Base::new(
+            "old-name",
+            &["rustbeef/playlist.json", "rustbeef/window.ron"],
+        );
+        // The second start finds it moved already.
+        for _ in 0..2 {
+            assert_eq!(folder_in(&base.0), base.0.join("rawplay"));
+            assert!(base.read("rawplay/playlist.json").is_some());
+            assert!(base.read("rawplay/window.ron").is_some());
+            assert!(!base.0.join("rustbeef").exists());
+        }
+    }
+
+    #[test]
+    fn keeps_both_folders_if_there_are_two() {
+        let files = ["rustbeef/state.json", "rawplay/state.json"];
+        let base = Base::new("two-names", &files);
+        assert_eq!(folder_in(&base.0), base.0.join("rawplay"));
+        for file in files {
+            assert_eq!(base.read(file).as_deref(), Some(file));
+        }
+    }
+
+    #[test]
+    fn creates_nothing_on_a_first_start() {
+        let base = Base::new("no-name", &[]);
+        assert_eq!(folder_in(&base.0), base.0.join("rawplay"));
+        assert_eq!(fs::read_dir(&base.0).unwrap().count(), 0);
     }
 }

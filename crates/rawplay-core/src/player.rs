@@ -1373,7 +1373,7 @@ pub(crate) mod tests {
             file.extend(b"data");
             file.extend((data.len() as u32).to_le_bytes());
             file.extend(data);
-            let name = format!("rustbeef-{name}-{}.wav", std::process::id());
+            let name = format!("rawplay-{name}-{}.wav", std::process::id());
             let path = std::env::temp_dir().join(name);
             std::fs::write(&path, file).unwrap();
             Self(path, samples)

@@ -5,7 +5,7 @@ use std::time::Duration;
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Align2, Color32, CursorIcon, FontId, Pos2, Rect, Response, Sense, Ui, WidgetInfo};
 use egui::{Role, pos2, vec2};
-use rustbeef_core::{Item, Signal};
+use rawplay_core::{Item, Signal};
 
 use crate::theme::{Palette, palette};
 
@@ -151,7 +151,7 @@ pub fn path_of(signal: &Signal, volume: f32) -> (String, String) {
     }
     if signal.volume_changed {
         let volume = format!("volume {:.0} %", volume * 100.0);
-        let long = format!("The {volume} of rustbeef is applied. At 100 % it changes nothing.");
+        let long = format!("The {volume} of rawplay is applied. At 100 % it changes nothing.");
         change(volume, long);
     }
     if signal.bits_reduced() {
@@ -172,7 +172,7 @@ pub fn path_of(signal: &Signal, volume: f32) -> (String, String) {
         if !signal.exclusive && signal.source_bits.is_some() {
             short += ", not bit-perfect";
         }
-        lines.push("rustbeef changes nothing.".into());
+        lines.push("rawplay changes nothing.".into());
     }
     if !signal.exclusive {
         lines.push(

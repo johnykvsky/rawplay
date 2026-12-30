@@ -9,7 +9,7 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use egui::{ViewportCommand, ViewportId};
-use rustbeef_core::{Controller, Folders, m3u, scan};
+use rawplay_core::{Controller, Folders, m3u, scan};
 
 use crate::tray::Tray;
 
@@ -102,7 +102,7 @@ impl Background {
             }
             if let Err(e) = m3u::write(&path, &items) {
                 let problem = format!("{}: {e}", path.display());
-                eprintln!("rustbeef: {problem}");
+                eprintln!("rawplay: {problem}");
                 if let Some(this) = weak.upgrade() {
                     this.report([problem]);
                     this.ctx.request_repaint();

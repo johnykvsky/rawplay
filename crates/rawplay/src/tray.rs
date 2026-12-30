@@ -4,7 +4,7 @@
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, Weak};
 
-use rustbeef_core::Controller;
+use rawplay_core::Controller;
 
 use crate::background::Background;
 use crate::icon;
@@ -26,7 +26,7 @@ impl Tray {
         let (icon, run) = TrayIcon::new(look(), move |event| tell(event, &shown, &background));
         std::thread::spawn(move || {
             if let Err(e) = zbus::block_on(run) {
-                eprintln!("rustbeef: no system tray: {e}");
+                eprintln!("rawplay: no system tray: {e}");
             }
         });
         Self {
@@ -74,12 +74,12 @@ pub fn can_hide(options: &mut eframe::NativeOptions, wants_tray: bool) -> bool {
 fn look() -> Look {
     const SIZE: usize = 64;
     Look {
-        id: "rustbeef",
-        title: "rustbeef".into(),
+        id: "rawplay",
+        title: "rawplay".into(),
         detail: String::new(),
         pictures: vec![Picture::from_rgba(SIZE, icon::rgba(SIZE))],
         menu: vec![
-            Entry::item("show", "Show rustbeef"),
+            Entry::item("show", "Show rawplay"),
             Entry::separator(),
             Entry::item("toggle", "Play / pause"),
             Entry::item("previous", "Previous"),

@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use egui::{Event, Key, Modifiers, PointerButton, pos2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
-use rustbeef_core::{Controller, Item, PlayState, Player, Repeat};
+use rawplay_core::{Controller, Item, PlayState, Player, Repeat};
 
 use crate::app::App;
 use crate::background::{Background, Job};
@@ -44,12 +44,12 @@ impl Drop for Bus {
 }
 
 fn fixtures() -> std::path::PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../rustbeef-core/tests/fixtures")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../rawplay-core/tests/fixtures")
 }
 
 fn item(title: &str, artist: &str, album: &str, seconds: u64) -> Item {
     let path = fixtures().join("full.flac");
-    let info = rustbeef_core::AudioInfo {
+    let info = rawplay_core::AudioInfo {
         codec: "FLAC".into(),
         sample_rate: 44_100,
         channels: 2,
@@ -900,7 +900,7 @@ fn a_held_space_pauses_once() {
 
 #[test]
 fn a_playlist_is_saved_even_if_the_program_ends_while_files_are_read() {
-    let dir = std::env::temp_dir().join(format!("rustbeef-save-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rawplay-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut controller = Controller::new(Player::silent(), None);
     controller.add(songs(), None);

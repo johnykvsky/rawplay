@@ -1,4 +1,4 @@
-//! Everything in rustbeef that is not the window.
+//! Everything in rawplay that is not the window.
 
 pub mod controller;
 pub mod cue;

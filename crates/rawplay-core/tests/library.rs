@@ -6,8 +6,8 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use rustbeef_core::store::State;
-use rustbeef_core::{Item, Repeat, Scan, Store, m3u, scan};
+use rawplay_core::store::State;
+use rawplay_core::{Item, Repeat, Scan, Store, m3u, scan};
 
 const LENGTH: Duration = Duration::from_secs(3);
 
@@ -16,7 +16,7 @@ struct Dir(PathBuf);
 
 impl Dir {
     fn new(name: &str) -> Self {
-        let path = std::env::temp_dir().join(format!("rustbeef-{name}-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("rawplay-{name}-{}", std::process::id()));
         fs::create_dir_all(&path).unwrap();
         Self(path)
     }
@@ -321,7 +321,7 @@ fn the_session_is_restored() {
     let items = good(&dir);
     let state = State {
         device: Some("hw:CARD=DAC,DEV=0".into()),
-        replay_gain: rustbeef_core::ReplayGainMode::Album,
+        replay_gain: rawplay_core::ReplayGainMode::Album,
         current: Some(2),
         position: Duration::from_millis(1234),
         volume: 0.5,

@@ -31,8 +31,8 @@ pub fn claim(dir: &Path, paths: &[PathBuf]) -> io::Result<Instance> {
         .create(true)
         .truncate(false)
         .write(true)
-        .open(dir.join("rustbeef.lock"))?;
-    let address = dir.join("rustbeef.sock");
+        .open(dir.join("rawplay.lock"))?;
+    let address = dir.join("rawplay.sock");
     // The other one may be starting or ending just now, so try for a while.
     for _ in 0..20 {
         match lock.try_lock() {
@@ -55,7 +55,7 @@ pub fn claim(dir: &Path, paths: &[PathBuf]) -> io::Result<Instance> {
         }
     }
     Err(io::Error::other(
-        "another rustbeef is running but does not answer",
+        "another rawplay is running but does not answer",
     ))
 }
 
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn the_second_start_tells_the_first() {
-        let dir = std::env::temp_dir().join(format!("rustbeef-instance-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rawplay-instance-{}", std::process::id()));
         let Ok(Instance::First(listener)) = claim(&dir, &[]) else {
             panic!()
         };

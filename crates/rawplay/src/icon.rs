@@ -1,5 +1,5 @@
-//! The rustbeef icon, drawn in code so that the window needs no image file: two white notes on
-//! a rust-red disc. `data/rustbeef.svg` is the same picture.
+//! The rawplay icon, drawn in code so that the window needs no image file: two white notes on
+//! a rust-red disc. `data/rawplay.svg` is the same picture.
 
 /// RGBA pixels of an `n`×`n` icon.
 pub fn rgba(n: usize) -> Vec<u8> {

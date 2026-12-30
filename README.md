@@ -1,6 +1,6 @@
-# rustbeef
+# rawplay
 
-[![CI](https://github.com/johnykvsky/rustbeef/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnykvsky/rustbeef/actions/workflows/ci.yml)
+[![CI](https://github.com/johnykvsky/rawplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnykvsky/rawplay/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Platform: Linux](https://img.shields.io/badge/platform-Linux-lightgrey)
 [![Rust 1.95+](https://img.shields.io/badge/rust-1.95%2B-orange)](https://www.rust-lang.org)
@@ -10,9 +10,9 @@
 Simple, fast local music player for Linux with bit-perfect playback, written in Rust: FLAC, ALAC, WAV,
 AIFF, MP3, AAC, Ogg Vorbis, cue sheets, no gaps between tracks
 
-![Screenshot](rustbeef.jpg)
+![Screenshot](rawplay.jpg)
 
-rustbeef is a small music player for people who keep their music as files on their own disk. Add a
+rawplay is a small music player for people who keep their music as files on their own disk. Add a
 folder, press play, and that's it. There is one window with one playlist, the controls are where you
 expect them, and nothing needs to be set up first.
 
@@ -28,7 +28,7 @@ no code with it.
 
 ## Sound quality
 
-- **Bit-perfect playback.** Choose a sound device, and rustbeef opens it directly, past the mixer of
+- **Bit-perfect playback.** Choose a sound device, and rawplay opens it directly, past the mixer of
   the desktop: every file at its own sample rate, with nothing converted and nothing mixed in, as long
   as the device supports the rate.
 - **No guessing.** While playing, the status bar shows the way of the sound, and says "bit-perfect"
@@ -51,7 +51,7 @@ What the status bar can say:
 | `✓ Bit-perfect: 44.1 kHz / 16 bit » device` | The device gets exactly the numbers in the file |
 | `44.1 kHz / 16 bit » device, volume 30 %` | Sent directly, but the volume changes the numbers |
 | `44.1 kHz / 16 bit » device, converted to 48 kHz` | Sent directly, but the device cannot do 44.1 kHz |
-| `48 kHz / 24 bit » system, not bit-perfect` | rustbeef changes nothing, but the sound server mixes it with other programs |
+| `48 kHz / 24 bit » system, not bit-perfect` | rawplay changes nothing, but the sound server mixes it with other programs |
 | `44.1 kHz / 16 bit » system, converted to 48 kHz` | Shared with other programs, at the rate of the desktop |
 
 See [Bit-perfect playback](#bit-perfect-playback) for how to set it up.
@@ -77,7 +77,7 @@ See [Bit-perfect playback](#bit-perfect-playback) for how to set it up.
 - Find tracks as you type
 - Open and save M3U and M3U8 playlists
 - Saved automatically: the next start brings back the playlist, the track and the position
-- If the drive with the music is not connected, rustbeef stops after 20 tracks that cannot be played,
+- If the drive with the music is not connected, rawplay stops after 20 tracks that cannot be played,
   and goes on once the drive is back
 
 **Window**
@@ -89,12 +89,12 @@ See [Bit-perfect playback](#bit-perfect-playback) for how to set it up.
 
 ## Download
 
-[Releases](https://github.com/johnykvsky/rustbeef/releases) have a build for x86-64, made on Ubuntu
+[Releases](https://github.com/johnykvsky/rawplay/releases) have a build for x86-64, made on Ubuntu
 24.04: it needs glibc 2.39 or newer, ALSA (`libasound.so.2`), and OpenGL. To install it for the
 current user, with `~/.local/bin` in your `PATH`:
 
 ```sh
-tar -xzf rustbeef-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+tar -xzf rawplay-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
 update-desktop-database ~/.local/share/applications
 ```
 
@@ -110,8 +110,8 @@ the ALSA development files:
 | Arch, Manjaro  | `sudo pacman -S --needed base-devel alsa-lib`     |
 
 ```sh
-git clone https://github.com/johnykvsky/rustbeef.git
-cd rustbeef
+git clone https://github.com/johnykvsky/rawplay.git
+cd rawplay
 make install        # for you alone, in ~/.local (no sudo)
 ```
 
@@ -122,18 +122,18 @@ make build && sudo make install PREFIX=/usr/local
 ```
 
 `make uninstall` removes it again (with the same `PREFIX`). Your playlist is kept in
-`~/.local/state/rustbeef`.
+`~/.local/state/rawplay`.
 
 ## Usage
 
 Start it from the menu, or with files, folders, cue sheets or playlists:
 
 ```sh
-rustbeef ~/Music/some-album
+rawplay ~/Music/some-album
 ```
 
 They are added to the playlist, and the first of them is played. With *Menu → Enqueue by default*
-they are only added. If rustbeef is running already, the open window takes them.
+they are only added. If rawplay is running already, the open window takes them.
 
 | Key                         | What it does                          |
 |-----------------------------|---------------------------------------|
@@ -157,32 +157,32 @@ they are only added. If rustbeef is running already, the open window takes them.
 ### System tray
 
 Esc and the close button only hide the window, and the music goes on. Click the icon in the tray to
-show or hide the window, click it with the middle button to pause, or use its menu. Starting rustbeef
+show or hide the window, click it with the middle button to pause, or use its menu. Starting rawplay
 again also brings the window back. To quit, press Ctrl + Q or choose *Quit* in one of the menus.
 
 Without the icon, the close button quits and Esc does nothing. That is so if you turn off
 *Menu → Tray icon*, or if the desktop has no tray (GNOME needs the AppIndicator extension).
 
-A window cannot hide itself on Wayland, so with the tray icon turned on, rustbeef runs through
-XWayland there. After turning the icon on, start rustbeef again.
+A window cannot hide itself on Wayland, so with the tray icon turned on, rawplay runs through
+XWayland there. After turning the icon on, start rawplay again.
 
 ## Bit-perfect playback
 
-Normally rustbeef plays through the sound server of the desktop, together with all other programs.
+Normally rawplay plays through the sound server of the desktop, together with all other programs.
 The server usually runs at one sample rate, often 48 kHz, so music from CDs (44.1 kHz) is converted.
 
 To send the files unchanged:
 
 1. Turn your amplifier or headphones down.
 2. Choose your device in *Menu → Sound output*.
-3. Set the volume of rustbeef to 100 %, and leave *Menu → Even out loudness* off.
+3. Set the volume of rawplay to 100 %, and leave *Menu → Even out loudness* off.
 4. Play a lossless file (FLAC, ALAC, WAV or AIFF). The status bar should say "Bit-perfect", highlighted and with a check mark.
 
 Some things to know:
 
-- **Mind the volume.** The volume of the desktop may not apply any more, so rustbeef starts
+- **Mind the volume.** The volume of the desktop may not apply any more, so rawplay starts
   at 30 % with a new device. After that it remembers the volume of every device.
-- No other program can use the device while rustbeef plays. It is free again a few seconds after
+- No other program can use the device while rawplay plays. It is free again a few seconds after
   you pause or stop.
 - There is a short pause between two tracks if their sample rates differ. Tracks with the same rate
   still play without a gap.
@@ -191,7 +191,7 @@ Some things to know:
 
 If you prefer to share the device, PipeWire can switch the rate itself while nothing else plays.
 List the rates that your device supports in `~/.config/pipewire/pipewire.conf.d/rates.conf`, and
-rustbeef uses them after PipeWire was restarted:
+rawplay uses them after PipeWire was restarted:
 
 ```
 context.properties = {
@@ -204,7 +204,7 @@ context.properties = {
 - On Wayland without the tray icon, files cannot be dropped into the window. Use the Add buttons.
 - If an album is one big file with a cue sheet, a saved M3U playlist always contains the whole album,
   even if you had only some of its tracks in the list. The M3U format cannot name a part of a file.
-  The playlist that rustbeef remembers by itself is not affected.
+  The playlist that rawplay remembers by itself is not affected.
 - HE-AAC, which some internet radio recordings use, is not supported, and neither are files with copy
   protection.
 - 32-bit files are played with 24 bit, and more than two channels are mixed to stereo.
@@ -222,7 +222,7 @@ make screenshots    # draws the window into target/screenshots
 ```
 
 The tests need `dbus-daemon`, but no screen and no sound card. The code is in two crates:
-`rustbeef-core` (decoding, playback, playlist, cue sheets) and `rustbeef` (the window).
+`rawplay-core` (decoding, playback, playlist, cue sheets) and `rawplay` (the window).
 
 ## License
 

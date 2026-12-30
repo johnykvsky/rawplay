@@ -2569,6 +2569,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "rawplay"
+version = "0.0.6"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui-phosphor",
+ "egui_kittest",
+ "egui_system_font_provider",
+ "rawplay-core",
+ "rfd",
+ "winit",
+ "zbus",
+]
+
+[[package]]
+name = "rawplay-core"
+version = "0.0.6"
+dependencies = [
+ "alsa",
+ "audioadapter-buffers",
+ "chardetng",
+ "cpal",
+ "encoding_rs",
+ "md-5",
+ "rtrb",
+ "rubato",
+ "serde",
+ "serde_json",
+ "symphonia",
+ "thiserror 2.0.27",
+ "zbus",
+]
+
+[[package]]
 name = "rayon"
 version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2719,40 +2753,6 @@ dependencies = [
  "num-traits",
  "realfft",
  "windowfunctions",
-]
-
-[[package]]
-name = "rustbeef"
-version = "0.0.5"
-dependencies = [
- "eframe",
- "egui",
- "egui-phosphor",
- "egui_kittest",
- "egui_system_font_provider",
- "rfd",
- "rustbeef-core",
- "winit",
- "zbus",
-]
-
-[[package]]
-name = "rustbeef-core"
-version = "0.0.5"
-dependencies = [
- "alsa",
- "audioadapter-buffers",
- "chardetng",
- "cpal",
- "encoding_rs",
- "md-5",
- "rtrb",
- "rubato",
- "serde",
- "serde_json",
- "symphonia",
- "thiserror 2.0.27",
- "zbus",
 ]
 
 [[package]]
