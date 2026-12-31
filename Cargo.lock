@@ -2570,7 +2570,7 @@ dependencies = [
 
 [[package]]
 name = "rawplay"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "eframe",
  "egui",
@@ -2585,7 +2585,7 @@ dependencies = [
 
 [[package]]
 name = "rawplay-core"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "alsa",
  "audioadapter-buffers",

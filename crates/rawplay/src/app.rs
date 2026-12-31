@@ -45,6 +45,8 @@ const SHORTCUTS: [(&str, &str); 16] = [
 enum Dialog {
     /// Replace the playlist by this one?
     Load(PathBuf),
+    /// Replace this file by the playlist?
+    Overwrite(PathBuf),
     Clear,
     Problems(Vec<String>),
     Shortcuts,
@@ -57,6 +59,13 @@ enum Pick {
     Folder,
     Playlist,
     SaveAs,
+}
+
+/// What has come out of a file dialog.
+pub(crate) enum Picked {
+    Job(Job),
+    /// Save here, but only after asking: the file exists and the file dialog has not said so.
+    Overwrite(PathBuf),
 }
 
 pub struct App {
@@ -80,7 +89,7 @@ pub struct App {
     dialog: Option<Dialog>,
     /// Its default button still has to get the focus, so that Enter presses it.
     dialog_is_new: bool,
-    picked: (Sender<Option<Job>>, Receiver<Option<Job>>),
+    pub(crate) picked: (Sender<Option<Picked>>, Receiver<Option<Picked>>),
     picking: bool,
     title: String,
     /// Something in the window had the focus, as egui takes it away on Escape before we look.
@@ -149,25 +158,31 @@ impl App {
             .show(ui, |ui| {
                 self.list(&mut controller, ui);
             });
-        self.dialogs(&mut controller, ui);
+        let job = self.dialogs(&mut controller, ui);
         self.had_focus = ui.memory(|m| m.focused().is_some());
 
         if controller.status().state == PlayState::Playing {
             ui.ctx().request_repaint_after(Duration::from_millis(250));
         }
+        // Saving takes the controller itself, and would wait for us forever.
+        drop(controller);
+        if let Some(job) = job {
+            background.send(job);
+        }
     }
 
     /// Files from dialogs and drops, and calls from other starts of the program.
     fn receive(&mut self, ui: &Ui) {
-        while let Ok(job) = self.picked.1.try_recv() {
+        while let Ok(picked) = self.picked.1.try_recv() {
             self.picking = false;
-            match job {
-                Some(Job::Load(path))
+            match picked {
+                Some(Picked::Job(Job::Load(path)))
                     if !self.background.controller().playlist().items().is_empty() =>
                 {
                     self.open(Dialog::Load(path));
                 }
-                Some(job) => self.background.send(job),
+                Some(Picked::Job(job)) => self.background.send(job),
+                Some(Picked::Overwrite(path)) => self.open(Dialog::Overwrite(path)),
                 None => {}
             }
         }
@@ -908,8 +923,9 @@ impl App {
         self.dialog_is_new = true;
     }
 
-    fn dialogs(&mut self, controller: &mut Controller, ui: &Ui) {
-        let Some(dialog) = &self.dialog else { return };
+    /// Returns what is to be done once the controller is free again.
+    fn dialogs(&mut self, controller: &mut Controller, ui: &Ui) -> Option<Job> {
+        let dialog = self.dialog.as_ref()?;
         let is_new = std::mem::take(&mut self.dialog_is_new);
         // The key that has opened the dialog must not answer it as well when it is held down.
         ui.input_mut(|i| {
@@ -935,7 +951,7 @@ impl App {
             response.clicked()
         };
         let mut done = false;
-        let mut load = None;
+        let mut job = None;
         let response = egui::Modal::new(Id::unique("dialog")).show(ui.ctx(), |ui| {
             ui.set_width(460.0_f32.min(ui.ctx().content_rect().width() - 60.0));
             // The harmless button last, at the right.
@@ -958,7 +974,14 @@ impl App {
                         tracks(controller.playlist().items().len())
                     ));
                     if ask(ui, "Replace") {
-                        load = Some(Job::Load(path.clone()));
+                        job = Some(Job::Load(path.clone()));
+                    }
+                }
+                Dialog::Overwrite(path) => {
+                    ui.heading("Replace the file?");
+                    ui.label(format!("{} exists already.", path.display()));
+                    if ask(ui, "Replace") {
+                        job = Some(Job::Save(path.clone()));
                     }
                 }
                 Dialog::Clear => {
@@ -1000,12 +1023,10 @@ impl App {
                 }
             }
         });
-        if let Some(job) = load {
-            self.background.send(job);
-        }
         if done || response.should_close() {
             self.dialog = None;
         }
+        job
     }
 
     fn position(&self, controller: &Controller) -> Duration {
@@ -1139,8 +1160,9 @@ fn big_button(ui: &Ui, center: egui::Pos2, sign: &str, name: &str) -> egui::Resp
     response.on_hover_text(name)
 }
 
-fn ask_for(pick: Pick) -> Option<Job> {
-    const LISTS: [&str; 2] = ["m3u8", "m3u"];
+const LISTS: [&str; 2] = ["m3u8", "m3u"];
+
+fn ask_for(pick: Pick) -> Option<Picked> {
     let dialog = rfd::FileDialog::new();
     match pick {
         Pick::Files => {
@@ -1155,42 +1177,40 @@ fn ask_for(pick: Pick) -> Option<Job> {
                 .set_title("Add files")
                 .add_filter("Music and playlists", &all);
             let paths = dialog.add_filter("All files", &["*"]).pick_files()?;
-            Some(Job::Add { paths, play: false })
+            Some(Picked::Job(Job::Add { paths, play: false }))
         }
         Pick::Folder => {
             let paths = dialog.set_title("Add folder").pick_folders()?;
-            Some(Job::Add { paths, play: false })
+            Some(Picked::Job(Job::Add { paths, play: false }))
         }
         Pick::Playlist => {
             let dialog = dialog
                 .set_title("Open playlist")
                 .add_filter("Playlists", &LISTS);
-            dialog.pick_file().map(Job::Load)
+            dialog.pick_file().map(Job::Load).map(Picked::Job)
         }
         Pick::SaveAs => {
             let dialog = dialog
                 .set_title("Save playlist")
                 .add_filter("Playlists", &LISTS);
-            let mut path = dialog.set_file_name("playlist.m3u8").save_file()?;
-            let is_list = path
-                .extension()
-                .is_some_and(|e| LISTS.iter().any(|l| e.eq_ignore_ascii_case(l)));
-            if !is_list {
-                path.as_mut_os_string().push(".m3u8");
-                // The dialog has only asked about the name without it.
-                if path.exists() {
-                    let text = format!("{} exists already. Replace it?", path.display());
-                    let ask = rfd::MessageDialog::new()
-                        .set_title("Save playlist")
-                        .set_description(text);
-                    if ask.set_buttons(rfd::MessageButtons::YesNo).show()
-                        != rfd::MessageDialogResult::Yes
-                    {
-                        return None;
-                    }
-                }
-            }
-            Some(Job::Save(path))
+            let dialog = dialog.set_file_name("playlist.m3u8");
+            dialog.save_file().map(save_as)
         }
     }
+}
+
+/// Playlists always get an extension, or "Open playlist" would not show them.
+pub(crate) fn save_as(mut path: PathBuf) -> Picked {
+    let is_list = path
+        .extension()
+        .is_some_and(|e| LISTS.iter().any(|l| e.eq_ignore_ascii_case(l)));
+    if !is_list {
+        path.as_mut_os_string().push(".m3u8");
+        // The file dialog has only asked about the name without it. We ask in our own window,
+        // because the message boxes of rfd need zenity and answer "no" without it.
+        if path.exists() {
+            return Picked::Overwrite(path);
+        }
+    }
+    Picked::Job(Job::Save(path))
 }

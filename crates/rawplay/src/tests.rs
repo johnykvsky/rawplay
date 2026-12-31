@@ -11,7 +11,7 @@ use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use rawplay_core::{Controller, Item, PlayState, Player, Repeat};
 
-use crate::app::App;
+use crate::app::{App, Picked, save_as};
 use crate::background::{Background, Job};
 use crate::tray::Tray;
 
@@ -918,4 +918,33 @@ fn a_playlist_is_saved_even_if_the_program_ends_while_files_are_read() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert!(text.unwrap().contains("Low Tide"));
     assert_eq!(background.problems().len(), 1);
+}
+
+#[test]
+fn a_playlist_does_not_replace_a_file_unasked() {
+    let dir = std::env::temp_dir().join(format!("rawplay-replace-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (list, new) = (dir.join("list.m3u8"), dir.join("new.m3u8"));
+    std::fs::write(&list, "old").unwrap();
+    let read = || std::fs::read_to_string(&list).unwrap();
+
+    // The file dialog has asked about a whole name, and there is nothing to ask about a new one.
+    assert!(matches!(save_as(list.clone()), Picked::Job(Job::Save(p)) if p == list));
+    assert!(matches!(save_as(dir.join("new")), Picked::Job(Job::Save(p)) if p == new));
+
+    let mut w = Window::new(songs());
+    for answer in ["Cancel", "Replace"] {
+        let picked = save_as(dir.join("list"));
+        w.harness.state().picked.0.send(Some(picked)).unwrap();
+        w.run();
+        assert!(w.harness.query_by_label("Replace the file?").is_some());
+        w.background.finish_saving();
+        assert_eq!(read(), "old");
+        w.click(answer);
+        w.run();
+        assert!(w.harness.query_by_label("Replace the file?").is_none());
+        w.background.finish_saving();
+        assert_eq!(read().contains("Low Tide"), answer == "Replace");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }
